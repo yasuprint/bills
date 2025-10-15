@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BITHIRE TECH - Billing Software Demo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* ✅ Print only invoice */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #invoice, #invoice * {
+        visibility: visible;
+      }
+      #invoice {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+  <!-- Header -->
+  <header class="bg-blue-700 text-white p-4 flex justify-between items-center">
+    <h1 class="text-2xl font-bold">💼 BITHIRE TECH Billing</h1>
+    <div class="text-sm">
+      📞 7987025943 | 6264536204 <br />
+      📧 info@bithiretech.com
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="p-6 max-w-5xl mx-auto">
+    <h2 class="text-2xl font-bold mb-4">🧾 Create New Bill</h2>
+    <div class="bg-white shadow-md rounded-xl p-6 space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <input type="text" id="customer" placeholder="Customer Name" class="border p-2 rounded w-full" />
+        <input type="text" id="mobile" placeholder="Mobile Number" class="border p-2 rounded w-full" />
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <select id="product" class="border p-2 rounded w-full">
+          <option value="">-- Select Product --</option>
+          <option value="Apple">Apple - ₹25</option>
+          <option value="Mango">Mango - ₹30</option>
+          <option value="Orange">Orange - ₹45</option>
+          <option value="Cold Drink">Cold Drink - ₹40</option>
+          <option value="Paracetamol">Paracetamol - ₹2</option>
+          <option value="Drops">Drops - ₹5</option>
+        </select>
+        <input type="number" id="qty" placeholder="Quantity" class="border p-2 rounded w-full" />
+        <input type="number" id="price" placeholder="Price (₹)" class="border p-2 rounded w-full" />
+        <button onclick="addItem()" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">➕ Add Item</button>
+      </div>
+
+      <table class="w-full border border-gray-200 mt-4">
+        <thead class="bg-gray-100">
+          <tr>
+            <th class="p-2 border">Item</th>
+            <th class="p-2 border">Qty</th>
+            <th class="p-2 border">Price</th>
+            <th class="p-2 border">Total</th>
+          </tr>
+        </thead>
+        <tbody id="bill-items"></tbody>
+      </table>
+
+      <div class="flex justify-end mt-4">
+        <div class="text-right">
+          <p id="subtotal" class="text-lg font-semibold">Subtotal: ₹0</p>
+          <p id="gst" class="text-lg font-semibold">GST (18%): ₹0</p>
+          <p id="grandtotal" class="text-xl font-bold text-blue-700">Total: ₹0</p>
+        </div>
+      </div>
+
+      <div class="text-right">
+        <button onclick="generateBill()" class="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700">🧾 Generate Invoice</button>
+      </div>
+
+      <!-- Printable Invoice -->
+      <div id="invoice" class="hidden mt-8 border-t pt-4">
+        <h3 class="text-2xl font-bold text-center mb-1">BITHIRE TECH</h3>
+        <p class="text-center text-gray-600">Professional Billing Invoice</p>
+        <p class="text-center text-gray-600 mb-4">📍 Badwani | Indore | 📞 7987025943</p>
+
+        <div class="mb-3">
+          <p><strong>Customer Name:</strong> <span id="invoiceCustomer"></span></p>
+          <p><strong>Mobile:</strong> <span id="invoiceMobile"></span></p>
+          <p><strong>Date:</strong> <span id="invoiceDate"></span></p>
+        </div>
+
+        <table class="w-full border border-gray-300">
+          <thead class="bg-gray-100">
+            <tr>
+              <th class="p-2 border">Item</th>
+              <th class="p-2 border">Qty</th>
+              <th class="p-2 border">Price</th>
+              <th class="p-2 border">Total</th>
+            </tr>
+          </thead>
+          <tbody id="invoiceBody"></tbody>
+        </table>
+
+        <div class="text-right mt-4">
+          <p id="invoiceSubtotal" class="font-semibold">Subtotal: ₹0</p>
+          <p id="invoiceGST" class="font-semibold">GST (18%): ₹0</p>
+          <p id="invoiceTotal" class="font-bold text-blue-700 text-lg">Total: ₹0</p>
+        </div>
+
+        <div class="text-center mt-4">
+          <button onclick="window.print()" class="bg-blue-700 text-white px-6 py-2 rounded hover:bg-blue-800">🖨️ Print Bill</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-blue-700 text-white text-center py-3 mt-6">
+    © 2025 BITHIRE TECH | Developed by Yash Yadav | Badwani - Indore
+  </footer>
+
+  <script>
+    let items = [];
+
+    // Default Product Prices
+    const productPrices = {
+      "Apple": 25,
+      "Mango": 30,
+      "Orange": 45,
+      "Cold Drink": 40,
+      "Paracetamol": 2,
+      "Drops": 5
+    };
+
+    document.getElementById("product").addEventListener("change", e => {
+      const selected = e.target.value;
+      if (selected && productPrices[selected]) {
+        document.getElementById("price").value = productPrices[selected];
+      }
+    });
+
+    function addItem() {
+      const product = document.getElementById("product").value;
+      const qty = parseInt(document.getElementById("qty").value);
+      const price = parseFloat(document.getElementById("price").value);
+      const table = document.getElementById("bill-items");
+
+      if (!product || !qty || !price) {
+        alert("Please select product, quantity and price!");
+        return;
+      }
+
+      const total = qty * price;
+      items.push({ product, qty, price, total });
+
+      table.innerHTML += `<tr>
+        <td class="p-2 border">${product}</td>
+        <td class="p-2 border">${qty}</td>
+        <td class="p-2 border">₹${price}</td>
+        <td class="p-2 border">₹${total}</td>
+      </tr>`;
+
+      calculateTotals();
+
+      document.getElementById("product").value = "";
+      document.getElementById("qty").value = "";
+      document.getElementById("price").value = "";
+    }
+
+    function calculateTotals() {
+      const subtotal = items.reduce((sum, i) => sum + i.total, 0);
+      const gst = subtotal * 0.18;
+      const grand = subtotal + gst;
+
+      document.getElementById("subtotal").innerText = `Subtotal: ₹${subtotal}`;
+      document.getElementById("gst").innerText = `GST (18%): ₹${gst.toFixed(2)}`;
+      document.getElementById("grandtotal").innerText = `Total: ₹${grand.toFixed(2)}`;
+    }
+
+    function generateBill() {
+      const customer = document.getElementById("customer").value;
+      const mobile = document.getElementById("mobile").value;
+
+      if (!customer || !mobile || items.length === 0) {
+        alert("Please fill customer details and add items!");
+        return;
+      }
+
+      const invoiceBody = document.getElementById("invoiceBody");
+      invoiceBody.innerHTML = "";
+      items.forEach(item => {
+        invoiceBody.innerHTML += `<tr>
+          <td class="p-2 border">${item.product}</td>
+          <td class="p-2 border">${item.qty}</td>
+          <td class="p-2 border">₹${item.price}</td>
+          <td class="p-2 border">₹${item.total}</td>
+        </tr>`;
+      });
+
+      const subtotal = items.reduce((sum, i) => sum + i.total, 0);
+      const gst = subtotal * 0.18;
+      const total = subtotal + gst;
+
+      document.getElementById("invoiceCustomer").innerText = customer;
+      document.getElementById("invoiceMobile").innerText = mobile;
+      document.getElementById("invoiceDate").innerText = new Date().toLocaleString();
+      document.getElementById("invoiceSubtotal").innerText = `Subtotal: ₹${subtotal}`;
+      document.getElementById("invoiceGST").innerText = `GST (18%): ₹${gst.toFixed(2)}`;
+      document.getElementById("invoiceTotal").innerText = `Total: ₹${total.toFixed(2)}`;
+
+      document.getElementById("invoice").classList.remove("hidden");
+      window.scrollTo(0, document.body.scrollHeight);
+    }
+  </script>
+</body>
+</html>
